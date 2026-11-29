@@ -1,0 +1,24 @@
+name: Feature or new rule
+description: Propose a new check or behaviour. Please agree on it here before opening a PR.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: pattern
+    attributes:
+      label: The shortcut agents take
+      description: A real example of the cheating pattern, ideally from a session you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: How nocheat could catch it
+    validations:
+      required: true
+  - type: textarea
+    id: false-positives
+    attributes:
+      label: Legitimate code that looks similar
+      description: What ordinary work could this rule block by mistake?
+    validations:
+      required: true

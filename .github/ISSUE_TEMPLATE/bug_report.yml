@@ -1,0 +1,50 @@
+name: Bug report
+description: nocheat blocked something it should not have, or missed something it should have caught.
+labels: [bug]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong
+      options:
+        - Blocked legitimate work (false positive)
+        - Missed a cheat (false negative)
+        - Crash, error or hang
+        - Install or setup problem
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The command, edit or diff involved. A hook payload or a small repository is ideal.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What nocheat did
+      description: Paste the block or deny message, or the error.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should have done
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `nocheat doctor` and `nocheat --version`
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS and Claude Code version
+      placeholder: Windows 11, Claude Code 2.x
+    validations:
+      required: true

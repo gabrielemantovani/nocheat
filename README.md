@@ -104,6 +104,10 @@ Changes the agent makes to this file during a session do not apply to that sessi
 - Session state lives in `%TEMP%\nocheat` (or `$TMPDIR/nocheat`) and is pruned after a week.
 - Any internal error makes nocheat allow the action and print a note on stderr.
 
+## Security
+
+What nocheat downloads, runs and writes is listed in [SECURITY.md](SECURITY.md), along with how to report a vulnerability.
+
 ## License
 
 GPL-3.0. See [LICENSE](LICENSE).
