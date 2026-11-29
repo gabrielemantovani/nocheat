@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 jobs:
-  windows:
+  release:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -20,15 +20,37 @@ jobs:
           grep -q "^version = \"$v\"" Cargo.toml
           grep -q "\"version\": \"$v\"" .claude-plugin/plugin.json
       - run: cargo test --all-targets --locked
-      - run: cargo build --release --locked
-      - name: Package
-        shell: bash
-        run: |
-          mkdir dist
-          cp target/release/nocheat.exe dist/nocheat-x86_64-pc-windows-msvc.exe
-          cd dist && sha256sum nocheat-* > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - name: Publish
+      - name: Publish (source only, no binaries)
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes
+        run: |
+          cat > notes.md <<EOF
+          No binaries are attached. nocheat is built on your machine from this tag's source.
+
+          ## Install
+
+          You need [Rust](https://rustup.rs) and Git. In PowerShell or any terminal:
+
+          \`\`\`
+          cargo install --git https://github.com/${GITHUB_REPOSITORY} --tag ${GITHUB_REF_NAME} --locked
+          nocheat init
+          \`\`\`
+
+          \`cargo install\` puts \`nocheat.exe\` in \`%USERPROFILE%\\.cargo\\bin\`. \`nocheat init\` adds the hooks to \`%USERPROFILE%\\.claude\\settings.json\` and keeps the old file as \`settings.json.bak\`. Restart Claude Code, then run \`nocheat doctor\` to check the setup.
+
+          Or as a Claude Code plugin (needs Rust and Node.js), inside Claude Code:
+
+          \`\`\`
+          /plugin marketplace add ${GITHUB_REPOSITORY}
+          /plugin install nocheat@nocheat
+          \`\`\`
+
+          The plugin builds nocheat into \`%USERPROFILE%\\.nocheat\\bin\` the first time a hook runs, which takes a minute or two. Use one route, not both.
+
+          ## Remove
+
+          \`nocheat uninstall\`, then \`cargo uninstall nocheat\`. For the plugin: \`claude plugin uninstall nocheat@nocheat\`.
+
+          EOF
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --generate-notes

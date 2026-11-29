@@ -41,7 +41,8 @@ fn is_ours(h: &Value) -> bool {
 }
 
 /// Idempotently replaces nocheat's handlers in a Claude Code settings object.
-pub fn merge_claude(settings: &mut Value, exe: &str) -> Result<(), String> {
+/// With `exe` = None it only removes them (uninstall).
+pub fn merge_claude(settings: &mut Value, exe: Option<&str>) -> Result<(), String> {
     let root = settings
         .as_object_mut()
         .ok_or("settings.json is not a JSON object")?;
@@ -50,6 +51,7 @@ pub fn merge_claude(settings: &mut Value, exe: &str) -> Result<(), String> {
         .or_insert_with(|| json!({}))
         .as_object_mut()
         .ok_or("\"hooks\" in settings.json is not an object")?;
+    let mut emptied = Vec::new();
     for (event, matcher, sub, timeout) in EVENTS {
         let arr = hooks
             .entry(*event)
@@ -66,6 +68,12 @@ pub fn merge_claude(settings: &mut Value, exe: &str) -> Result<(), String> {
                 .and_then(Value::as_array)
                 .is_none_or(|h| !h.is_empty())
         });
+        let Some(exe) = exe else {
+            if arr.is_empty() {
+                emptied.push(*event);
+            }
+            continue;
+        };
         let mut group = Map::new();
         if let Some(m) = matcher {
             group.insert("matcher".into(), json!(m));
@@ -76,10 +84,14 @@ pub fn merge_claude(settings: &mut Value, exe: &str) -> Result<(), String> {
         );
         arr.push(Value::Object(group));
     }
+    for event in emptied {
+        hooks.remove(event);
+    }
     Ok(())
 }
 
-pub fn init(home: &Path, exe: &str) -> Result<PathBuf, String> {
+/// Writes (or with `exe` = None, removes) nocheat's hooks in `~/.claude/settings.json`.
+pub fn write_hooks(home: &Path, exe: Option<&str>) -> Result<PathBuf, String> {
     let path = home.join(".claude").join("settings.json");
     let mut v: Value = match std::fs::read_to_string(&path) {
         Ok(s) if !s.trim().is_empty() => serde_json::from_str(&s).map_err(|e| {
@@ -108,12 +120,21 @@ fn plugin_installed(home: &Path) -> bool {
         .is_ok_and(|s| s.contains("\"nocheat@"))
 }
 
-pub fn init_cmd() -> i32 {
+pub fn init_cmd(remove: bool) -> i32 {
     let Some(home) = home() else {
         eprintln!("[nocheat] cannot find your home directory");
         return 1;
     };
-    match init(&home, &exe_path()) {
+    let exe = exe_path();
+    match write_hooks(&home, (!remove).then_some(exe.as_str())) {
+        Ok(p) if remove => {
+            println!(
+                "nocheat hooks removed from {} (previous file saved as settings.json.bak).",
+                p.display()
+            );
+            println!("Restart Claude Code so the change takes effect. You can then delete {exe} and ~/.nocheat.");
+            0
+        }
         Ok(p) => {
             println!(
                 "nocheat hooks written to {} (previous file saved as settings.json.bak).",
@@ -152,7 +173,7 @@ pub fn doctor() -> i32 {
         report("FAIL", "cannot find home directory".into());
         return 1;
     };
-    let settings = home.join(".claude/settings.json");
+    let settings = home.join(".claude").join("settings.json");
     let events: Vec<&str> = std::fs::read_to_string(&settings)
         .ok()
         .and_then(|s| serde_json::from_str::<Value>(&s).ok())
@@ -232,8 +253,8 @@ mod tests {
             "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "node other.js"}]}]}
         });
         let exe = "C:/Users/me/.cargo/bin/nocheat.exe";
-        merge_claude(&mut v, exe).unwrap();
-        merge_claude(&mut v, exe).unwrap();
+        merge_claude(&mut v, Some(exe)).unwrap();
+        merge_claude(&mut v, Some(exe)).unwrap();
         assert_eq!(v["model"], "opus");
         let stop = v["hooks"]["Stop"].as_array().unwrap();
         assert_eq!(stop.len(), 2, "{stop:?}");
@@ -254,17 +275,34 @@ mod tests {
     }
 
     #[test]
+    fn uninstall_removes_only_nocheat() {
+        let mut v = json!({
+            "model": "opus",
+            "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "node other.js"}]}]}
+        });
+        merge_claude(&mut v, Some("C:/bin/nocheat.exe")).unwrap();
+        merge_claude(&mut v, None).unwrap();
+        assert_eq!(
+            v,
+            json!({
+                "model": "opus",
+                "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "node other.js"}]}]}
+            })
+        );
+    }
+
+    #[test]
     fn init_writes_forward_slashes_and_backup() {
         let home = std::env::temp_dir().join(format!("nocheat-home-{}", std::process::id()));
         std::fs::create_dir_all(home.join(".claude")).unwrap();
         std::fs::write(home.join(".claude/settings.json"), "{\"theme\":\"dark\"}").unwrap();
-        let p = init(&home, "C:/Program Files/nocheat/nocheat.exe").unwrap();
+        let p = write_hooks(&home, Some("C:/Program Files/nocheat/nocheat.exe")).unwrap();
         let text = std::fs::read_to_string(&p).unwrap();
         assert!(text.contains("C:/Program Files/nocheat/nocheat.exe"));
         assert!(!text.contains('\\'));
         assert!(home.join(".claude/settings.json.bak").exists());
         std::fs::write(home.join(".claude/settings.json"), "{broken").unwrap();
-        assert!(init(&home, "x").is_err());
+        assert!(write_hooks(&home, Some("x")).is_err());
         assert_eq!(
             std::fs::read_to_string(home.join(".claude/settings.json")).unwrap(),
             "{broken"

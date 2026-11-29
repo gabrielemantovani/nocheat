@@ -35,6 +35,8 @@ struct Cli {
 enum Cmd {
     /// Add nocheat's hooks to ~/.claude/settings.json (not needed with the plugin)
     Init,
+    /// Remove nocheat's hooks from ~/.claude/settings.json
+    Uninstall,
     /// Check git, installed hooks, state directory and schema drift
     Doctor,
     /// SessionStart hook: snapshot the working tree as the session baseline
@@ -50,7 +52,8 @@ enum Cmd {
 fn main() {
     let cli = Cli::parse();
     match cli.cmd {
-        Cmd::Init => std::process::exit(installer::init_cmd()),
+        Cmd::Init => std::process::exit(installer::init_cmd(false)),
+        Cmd::Uninstall => std::process::exit(installer::init_cmd(true)),
         Cmd::Doctor => std::process::exit(installer::doctor()),
         hook => {
             // Never let a bug in nocheat stop the user's session.
@@ -104,7 +107,7 @@ fn run_hook(hook: Cmd, input: &HookInput) -> Outcome {
             pre_tool::check(input)
         }
         Cmd::Stop | Cmd::TaskCompleted => gate(&mut st, input, hook == Cmd::TaskCompleted),
-        Cmd::Init | Cmd::Doctor => Outcome::Allow,
+        Cmd::Init | Cmd::Uninstall | Cmd::Doctor => Outcome::Allow,
     }
 }
 

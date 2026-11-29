@@ -13,21 +13,35 @@ Coding agents under pressure to finish sometimes delete a failing test, loosen a
 
 ## Install
 
-As a Claude Code plugin (needs Node.js on `PATH`):
+Releases carry no binaries. You build nocheat from source on your own machine, which needs [Rust](https://rustup.rs) and Git. Pick one route; installing both makes every hook run twice. Claude Code picks up new hooks after a restart, and `nocheat doctor` checks the setup.
+
+### Command line (recommended)
+
+In PowerShell:
+
+```
+cargo install --git https://github.com/gabrielemantovani/nocheat --locked
+nocheat init
+```
+
+`cargo install` puts `nocheat.exe` in `%USERPROFILE%\.cargo\bin`. `nocheat init` adds the hooks to `%USERPROFILE%\.claude\settings.json` and saves the old file as `settings.json.bak`. To pin a release, add `--tag v0.1.3`.
+
+### Claude Code plugin (also needs Node.js)
+
+In Claude Code:
 
 ```
 /plugin marketplace add gabrielemantovani/nocheat
 /plugin install nocheat@nocheat
 ```
 
-Or as a standalone binary, wired into `~/.claude/settings.json`:
+The first hook builds nocheat from the plugin's own source into `%USERPROFILE%\.nocheat\bin` in the background. That takes a minute or two, and nocheat stays out of the way until it is done.
 
-```
-cargo install --git https://github.com/gabrielemantovani/nocheat
-nocheat init
-```
+### Update or remove
 
-Use the plugin or `init`, not both. `nocheat doctor` checks the setup.
+Command line: run the `cargo install` line again with `--force` to update. To remove, run `nocheat uninstall`, which takes its hooks out of `settings.json` and leaves everything else alone, then `cargo uninstall nocheat` and delete `%USERPROFILE%\.nocheat`.
+
+Plugin, from a terminal: `claude plugin marketplace update nocheat`, then `claude plugin update nocheat@nocheat`; the next hook rebuilds the binary. To remove: `claude plugin uninstall nocheat@nocheat` and `claude plugin marketplace remove nocheat`.
 
 ## What Claude sees
 
@@ -110,7 +124,7 @@ Changes the agent makes to this file during a session do not apply to that sessi
 - The checks are pattern rules. They catch the common shortcuts, and an agent with a shell that is set on beating a rule can still find a way around it.
 - A determined agent gets through on its third attempt, because the loop-breaker lets every session finish.
 - Changes made through shell commands, such as `sed -i` on a test, are only caught when Claude stops.
-- Prebuilt binaries are Windows x64 only for now. On other systems the plugin builds from source with `cargo` the first time it runs.
+- Tested on Windows x64. It builds on macOS and Linux, but those are not tested yet.
 
 ## Troubleshooting
 
@@ -120,7 +134,7 @@ Changes the agent makes to this file during a session do not apply to that sessi
 
 ## Security
 
-nocheat never calls a model and the binary makes no network calls. What the plugin downloads, runs and writes is listed in [SECURITY.md](SECURITY.md), along with how to report a vulnerability.
+nocheat never calls a model and the binary makes no network calls. What it runs and writes is listed in [SECURITY.md](SECURITY.md), along with how to report a vulnerability.
 
 ## License
 

@@ -10,9 +10,9 @@ Only the latest release is supported with fixes.
 
 nocheat runs as Claude Code hooks in every session. This is everything it reaches:
 
-- Network: the `nocheat` binary makes no network calls. The plugin's `hooks/bootstrap.js` downloads one file, the release binary for the plugin's version, from this repository's GitHub Releases, and refuses it unless its SHA-256 matches `SHA256SUMS.txt` from the same release. If the download fails it falls back to `cargo install` from the plugin's own source, or does nothing.
+- Network: the `nocheat` binary makes no network calls. Releases ship no binaries. The plugin's `hooks/bootstrap.js` builds nocheat with `cargo install --locked` from the plugin's own source, so the only downloads are the pinned crates from crates.io. Without Rust it does nothing.
 - Processes: it runs `git` in your repository, and when Claude stops it runs one build or test command: the one in `.nocheat.toml`, or one it detects (`cargo`, `tsc`, `npm run typecheck`/`build`, `go vet`, `pytest`, `python -m py_compile`). It never runs commands taken from hook payloads. Like any build, that command comes from the repository itself (its `.nocheat.toml`, `build.rs` or npm scripts), so with nocheat active, an untrusted repository runs its own build when Claude stops. Disable the plugin before opening a repository you would not build yourself.
-- Files written: session state in `~/.nocheat/state`, pruned after a week; the binary in `~/.nocheat/bin`; and `~/.claude/settings.json` only when you run `nocheat init`, after saving a backup as `settings.json.bak`.
+- Files written: session state in `~/.nocheat/state`, pruned after a week; the plugin's build in `~/.nocheat/bin`; and `~/.claude/settings.json` only when you run `nocheat init` or `nocheat uninstall`, after saving a backup as `settings.json.bak`.
 - Failure mode: any internal error makes nocheat allow the action, so a bug cannot lock you out of a session.
 
-Things worth reporting include a way to make nocheat run an attacker-chosen command, write outside the locations above, or accept a binary that does not match its checksum.
+Things worth reporting include a way to make nocheat run an attacker-chosen command, or write outside the locations above.

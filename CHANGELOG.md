@@ -4,6 +4,17 @@ All notable changes to nocheat. Versions follow [Semantic Versioning](https://se
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-11-29
+
+### Added
+
+- `nocheat uninstall` removes nocheat's hooks from `~/.claude/settings.json` and leaves the rest of the file as it was.
+- README and release notes give the install commands and where each file goes, plus how to update or remove.
+
+### Changed
+
+- Releases no longer attach a prebuilt `.exe`. You build nocheat from the tagged source with `cargo install`, and the plugin builds it from its own source instead of downloading one.
+
 ## [0.1.2] - 2026-11-29
 
 ### Fixed
@@ -38,7 +49,8 @@ First release, Windows x64 and Claude Code.
 - `nocheat init` and `nocheat doctor` for installs without the plugin.
 - Plugin bootstrap downloads the checksummed release binary, or builds from source in the background.
 
-[Unreleased]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/gabrielemantovani/nocheat/releases/tag/v0.1.0

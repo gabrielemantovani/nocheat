@@ -1,29 +1,27 @@
 #!/usr/bin/env node
-// Finds (or fetches) the nocheat binary matching this plugin's version and runs it with the
-// hook's stdin. Every failure fails open: exit 0 with a note on stderr, so a session never breaks.
+// Runs the nocheat binary with the hook's stdin. If it is missing or older than this plugin, it
+// builds one from the plugin's own source with `cargo install` in the background. Nothing is
+// downloaded except crates. Every failure fails open: exit 0 with a note on stderr.
 'use strict';
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const https = require('https');
-const crypto = require('crypto');
 const cp = require('child_process');
 
-const REPO = 'gabrielemantovani/nocheat';
 const isWin = process.platform === 'win32';
 const pluginRoot = path.resolve(__dirname, '..');
 const home = process.env.NOCHEAT_HOME || path.join(os.homedir(), '.nocheat');
 const binDir = path.join(home, 'bin');
 const exe = process.env.NOCHEAT_BIN || path.join(binDir, isWin ? 'nocheat.exe' : 'nocheat');
 const versionFile = path.join(binDir, 'VERSION');
-
-function note(msg) {
-  process.stderr.write(`[nocheat] ${msg}\n`);
-}
+const lock = path.join(home, 'build.lock');
+// Run cargo from nocheat's own directory: on Windows a bare command name is also looked up in the
+// working directory, which here would be the (possibly untrusted) repository.
+const opts = { cwd: home, windowsHide: true };
 
 function failOpen(msg) {
-  note(`${msg}; failing open.`);
+  process.stderr.write(`[nocheat] ${msg}; failing open.\n`);
   process.exit(0);
 }
 
@@ -43,84 +41,34 @@ function pluginVersion() {
   }
 }
 
-function target() {
-  const { platform: p, arch: a } = process;
-  if (p === 'win32' && a === 'x64') return 'x86_64-pc-windows-msvc';
-  return null; // Other platforms build from source (see buildInBackground).
-}
-
-function get(url, redirects = 5) {
-  return new Promise((resolve, reject) => {
-    const req = https.get(url, { headers: { 'User-Agent': 'nocheat-bootstrap' }, timeout: 20000 }, (res) => {
-      const code = res.statusCode;
-      if (code >= 300 && code < 400 && res.headers.location && redirects > 0) {
-        res.resume();
-        resolve(get(new URL(res.headers.location, url).toString(), redirects - 1));
-        return;
-      }
-      if (code !== 200) {
-        res.resume();
-        reject(new Error(`HTTP ${code} for ${url}`));
-        return;
-      }
-      const chunks = [];
-      res.on('data', (c) => chunks.push(c));
-      res.on('end', () => resolve(Buffer.concat(chunks)));
-      res.on('error', reject);
-    });
-    req.on('timeout', () => req.destroy(new Error(`timed out fetching ${url}`)));
-    req.on('error', reject);
-  });
-}
-
-async function download(version) {
-  const t = target();
-  if (!t) throw new Error(`no prebuilt binary for ${process.platform}-${process.arch}`);
-  const asset = `nocheat-${t}${isWin ? '.exe' : ''}`;
-  const base = `https://github.com/${REPO}/releases/download/v${version}/`;
-  const [bin, sums] = await Promise.all([get(base + asset), get(base + 'SHA256SUMS.txt')]);
-  const entry = sums
-    .toString('utf8')
-    .split(/\r?\n/)
-    .map((l) => l.match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/))
-    .find((m) => m && m[2].trim() === asset);
-  const actual = crypto.createHash('sha256').update(bin).digest('hex');
-  if (!entry || entry[1].toLowerCase() !== actual) throw new Error(`checksum mismatch for ${asset}`);
-  fs.mkdirSync(binDir, { recursive: true });
-  const tmp = `${exe}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, bin, { mode: 0o755 });
-  try {
-    fs.renameSync(tmp, exe);
-  } catch (e) {
-    fs.rmSync(tmp, { force: true });
-    if (!fs.existsSync(exe)) throw e; // Another hook replaced it first, or it is in use: keep that one.
-  }
-  fs.writeFileSync(versionFile, version);
-}
-
-function buildInBackground() {
-  if (!fs.existsSync(path.join(pluginRoot, 'Cargo.toml'))) return false;
-  // Run from nocheat's own directory: on Windows a bare command name is also looked up in the
-  // working directory, which here would be the (possibly untrusted) repository.
-  fs.mkdirSync(home, { recursive: true });
-  const opts = { cwd: home, windowsHide: true };
-  if (cp.spawnSync('cargo', ['--version'], { ...opts, stdio: 'ignore' }).status !== 0) return false;
-  const lock = path.join(home, 'build.lock');
-  try {
-    if (Date.now() - fs.statSync(lock).mtimeMs < 15 * 60 * 1000) return true; // Already building.
-  } catch {}
-  fs.writeFileSync(lock, String(Date.now()));
-  const child = cp.spawn('cargo', ['install', '--locked', '--force', '--path', pluginRoot, '--root', home], {
+// Detached child: build, record the version, release the lock.
+function build(version) {
+  const r = cp.spawnSync('cargo', ['install', '--locked', '--force', '--path', pluginRoot, '--root', home], {
     ...opts,
-    detached: true,
     stdio: 'ignore',
   });
-  child.on('error', () => {});
-  child.unref();
-  return true;
+  if (r.status === 0) fs.writeFileSync(versionFile, version);
+  fs.rmSync(lock, { force: true });
 }
 
-async function main() {
+function buildInBackground(version) {
+  if (!fs.existsSync(path.join(pluginRoot, 'Cargo.toml'))) return 'plugin source not found';
+  fs.mkdirSync(home, { recursive: true });
+  if (cp.spawnSync('cargo', ['--version'], { ...opts, stdio: 'ignore' }).status !== 0) {
+    return 'Rust is not installed (https://rustup.rs)';
+  }
+  try {
+    if (Date.now() - fs.statSync(lock).mtimeMs < 15 * 60 * 1000) return null; // Already building.
+  } catch {}
+  fs.writeFileSync(lock, String(Date.now()));
+  const child = cp.spawn(process.execPath, [__filename, '--build', version], { ...opts, detached: true, stdio: 'ignore' });
+  child.on('error', () => {});
+  child.unref();
+  return null;
+}
+
+function main() {
+  if (process.argv[2] === '--build') return build(process.argv[3]);
   let input;
   try {
     input = fs.readFileSync(0);
@@ -128,18 +76,10 @@ async function main() {
     input = Buffer.alloc(0);
   }
   const version = pluginVersion();
-  const installed = readText(versionFile);
-  const stale = installed !== null && installed !== version;
-  if (!process.env.NOCHEAT_BIN && version && (!fs.existsSync(exe) || stale)) {
-    try {
-      await download(version);
-    } catch (e) {
-      if (!fs.existsSync(exe)) {
-        if (buildInBackground()) failOpen(`no binary yet (${e.message}); building from source in the background`);
-        failOpen(`no binary available (${e.message})`);
-      }
-      note(`could not update the binary (${e.message}); using the existing one`);
-    }
+  const present = fs.existsSync(exe);
+  if (!process.env.NOCHEAT_BIN && version && (!present || readText(versionFile) !== version)) {
+    const err = buildInBackground(version);
+    if (!present) failOpen(err ? `cannot build nocheat: ${err}` : 'building nocheat from source in the background');
   }
   if (!fs.existsSync(exe)) failOpen(`binary not found at ${exe}`);
   const r = cp.spawnSync(exe, process.argv.slice(2), {
@@ -152,4 +92,8 @@ async function main() {
   process.exit(r.status === null ? 0 : r.status);
 }
 
-main().catch((e) => failOpen(String((e && e.message) || e)));
+try {
+  main();
+} catch (e) {
+  failOpen(String((e && e.message) || e));
+}
