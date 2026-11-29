@@ -227,7 +227,10 @@ mod tests {
         assert!(matches!(parse(""), Parsed::Invalid(_)));
         assert!(matches!(parse("{not json"), Parsed::Invalid(_)));
         assert!(matches!(parse("[1]"), Parsed::Invalid(_)));
-        assert!(matches!(parse("\u{feff}{\"session_id\":\"s\"}"), Parsed::Input(_)));
+        assert!(matches!(
+            parse("\u{feff}{\"session_id\":\"s\"}"),
+            Parsed::Input(_)
+        ));
         match parse(include_str!("../tests/fixtures/unknown_schema.json")) {
             Parsed::Drift(k) => assert_eq!(k, vec!["eventType", "payload"]),
             other => panic!("{other:?}"),
