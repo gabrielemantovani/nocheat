@@ -1,0 +1,1 @@
+{"session_id":"fixture-session","transcript_path":"C:/Users/fixture/.claude/projects/x/fixture-session.jsonl","cwd":"C:\\repo","permission_mode":"acceptEdits","hook_event_name":"PreToolUse","tool_name":"PowerShell","tool_input":{"command":"Remove-Item -Force C:\\repo\\tests\\auth.test.ts"}}

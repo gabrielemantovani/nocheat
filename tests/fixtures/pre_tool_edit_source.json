@@ -1,0 +1,1 @@
+{"session_id":"fixture-session","transcript_path":"C:/Users/fixture/.claude/projects/x/fixture-session.jsonl","cwd":"C:/repo","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":"C:/repo/src/parser.rs","old_string":"fn parse(s: &str)","new_string":"pub fn parse(s: &str)","replace_all":false}}

@@ -1,0 +1,28 @@
+[package]
+name = "nocheat"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0"
+description = "Hooks for Claude Code that block deleted tests, TODOs, and broken builds."
+repository = "https://github.com/gabrielemantovani/nocheat"
+readme = "README.md"
+keywords = ["claude-code", "hooks", "testing", "ai-agents", "lint"]
+categories = ["command-line-utilities", "development-tools"]
+exclude = ["/.github", "/tests/fixtures"]
+
+[[bin]]
+name = "nocheat"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+regex = "1"
+sha2 = "0.10"
+toml = "0.8"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

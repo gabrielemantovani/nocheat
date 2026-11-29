@@ -1,0 +1,12 @@
+{
+  "name": "nocheat",
+  "version": "0.1.0",
+  "description": "Hooks for Claude Code that block deleted tests, TODOs, and broken builds.",
+  "author": {
+    "name": "Gabriele"
+  },
+  "homepage": "https://github.com/gabrielemantovani/nocheat",
+  "repository": "https://github.com/gabrielemantovani/nocheat",
+  "license": "GPL-3.0",
+  "keywords": ["testing", "hooks", "quality", "tdd", "guardrails"]
+}

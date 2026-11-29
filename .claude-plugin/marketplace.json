@@ -1,0 +1,13 @@
+{
+  "name": "nocheat",
+  "owner": {
+    "name": "Gabriele"
+  },
+  "plugins": [
+    {
+      "name": "nocheat",
+      "source": "./",
+      "description": "Blocks Claude from deleting or weakening tests, skipping git hooks, leaving TODOs, or finishing with a broken build."
+    }
+  ]
+}
