@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/gabrielemantovani/nocheat/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/gabrielemantovani/nocheat/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/gabrielemantovani/nocheat/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/gabrielemantovani/nocheat?color=b08d57"></a>
+  <a href="https://github.com/gabrielemantovani/nocheat/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/gabrielemantovani/nocheat?color=b08d57&cacheSeconds=3600"></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-8c9096"></a>
   <img alt="Platform: Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-8c9096">
 </p>
