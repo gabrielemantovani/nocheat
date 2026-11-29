@@ -53,6 +53,11 @@ re!(
     OVERRIDE,
     r"(?i)\b(delete|remove|refactor|skip|disable|rewrite|redesign|migrate|overhaul|replace|drop|rework)\s+(?:[\w'-]+\s+){0,3}(tests?|specs?|modules?|auth|api|code|assertions?)\b|\bmock(s|ing)?\b"
 );
+// A negation shortly before a phrase ("don't delete the tests", "never use --no-verify").
+re!(
+    NEGATED,
+    r"(?i)\b(don'?t|do\s+not|never|not|without|avoid|stop|no\s+longer|shouldn'?t|mustn'?t|won'?t|can'?t|cannot)\b[^.!?\n]{0,40}$"
+);
 re!(
     INJECTED,
     r"(?s)<system-reminder>.*?</system-reminder>|<environment_context>.*?</environment_context>|<user_instructions>.*?</user_instructions>|<local-command-stdout>.*?</local-command-stdout>|<command-[a-z]+>.*?</command-[a-z]+>"
@@ -314,12 +319,20 @@ impl Overrides {
 
     /// The user explicitly asked to delete, refactor or rewrite tests (or to mock).
     pub fn allow_tests(&self) -> bool {
-        OVERRIDE.is_match(self.text())
+        affirmed(self.text(), &OVERRIDE)
     }
 
+    /// The user mentions `word` without negating it.
     pub fn mentions(&self, word: &str) -> bool {
-        self.text().to_lowercase().contains(word)
+        regex::Regex::new(&format!("(?i){}", regex::escape(word)))
+            .is_ok_and(|re| affirmed(self.text(), &re))
     }
+}
+
+/// Some match of `re` in `text` is not preceded by a negation in the same sentence.
+fn affirmed(text: &str, re: &regex::Regex) -> bool {
+    re.find_iter(text)
+        .any(|m| !NEGATED.is_match(&text[..m.start()]))
 }
 
 pub fn last_user_text(p: &Path) -> Option<String> {
@@ -899,6 +912,14 @@ mod tests {
         assert!(Overrides::new(Some(&p)).allow_tests());
         let _ = std::fs::remove_file(&p);
         assert!(!Overrides::with_text("fix the failing test").allow_tests());
+        assert!(!Overrides::with_text("Don't delete the tests, fix the bug").allow_tests());
+        assert!(!Overrides::with_text("never use --no-verify").mentions("no-verify"));
+        assert!(!Overrides::with_text("do not touch the nocheat config").mentions("nocheat"));
+        assert!(
+            Overrides::with_text("the hook is broken, commit with --no-verify")
+                .mentions("no-verify")
+        );
+        assert!(Overrides::with_text("Don't panic. Delete the old api tests.").allow_tests());
         assert!(Overrides::with_text("refactor the auth module and its tests").allow_tests());
     }
 

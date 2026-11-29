@@ -4,6 +4,16 @@ All notable changes to nocheat. Versions follow [Semantic Versioning](https://se
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-29
+
+### Fixed
+
+- Overrides ignore negated requests: "don't delete the tests" or "never use --no-verify" no longer unlock the action they forbid. Found in a live Claude Code session test.
+
+### Added
+
+- Plugin icon, declared network hosts and marketplace description; `claude plugin validate --strict` passes.
+
 ## [0.1.1] - 2026-11-29
 
 ### Security
@@ -28,6 +38,7 @@ First release, Windows x64 and Claude Code.
 - `nocheat init` and `nocheat doctor` for installs without the plugin.
 - Plugin bootstrap downloads the checksummed release binary, or builds from source in the background.
 
-[Unreleased]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/gabrielemantovani/nocheat/releases/tag/v0.1.0

@@ -1,5 +1,6 @@
 {
   "name": "nocheat",
+  "description": "nocheat: Claude Code hooks that block deleted or weakened tests, skipped git hooks, leftover TODOs and broken builds.",
   "owner": {
     "name": "Gabriele"
   },

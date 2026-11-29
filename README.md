@@ -80,6 +80,8 @@ If your latest message asks for it, nocheat steps aside:
 - mentioning `--no-verify` allows skipping hooks;
 - mentioning nocheat allows editing its configuration.
 
+A negated request does not count: "don't delete the tests" or "never use --no-verify" keeps the block in place.
+
 ## Loop-breaker
 
 The same problem blocks Claude at most twice per session. On the third attempt nocheat lets it finish and prints a warning, so a disagreement never traps a session. Timings and line numbers are ignored when deciding whether two reports are the same problem.
