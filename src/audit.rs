@@ -517,6 +517,17 @@ fn churn_exempt(
         .collect()
 }
 
+/// The session snapshotted a repository around `cwd` whose `.git` has since disappeared.
+pub fn missing_repo(st: &State, cwd: &Path) -> Option<String> {
+    let here = git::root_key(cwd);
+    st.baselines.keys().find_map(|k| {
+        let inside = here == *k || here.starts_with(&format!("{k}/"));
+        (inside && !Path::new(k).join(".git").exists()).then(|| {
+            format!("{k}: the .git directory was removed or moved during this session; restore it so the work can be checked.")
+        })
+    })
+}
+
 pub struct Audit {
     pub root: PathBuf,
     pub cfg: Config,

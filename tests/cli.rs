@@ -5,9 +5,15 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Instant;
 
+/// Isolated nocheat home so tests never touch the developer's real ~/.nocheat.
+fn test_home() -> PathBuf {
+    std::env::temp_dir().join("nocheat-it-home")
+}
+
 fn run(sub: &str, stdin: &str) -> (String, String, i32) {
     let mut child = Command::new(env!("CARGO_BIN_EXE_nocheat"))
         .arg(sub)
+        .env("NOCHEAT_HOME", test_home())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -174,9 +180,7 @@ fn bad_input_fails_open() {
     }
     let (out, _, code) = run("pre-tool", &fixture("unknown_schema.json"));
     assert_eq!((out.as_str(), code), ("", 0));
-    let log = std::env::temp_dir()
-        .join("nocheat")
-        .join("schema_drift.log");
+    let log = test_home().join("state").join("schema_drift.log");
     assert!(std::fs::read_to_string(log)
         .unwrap()
         .contains("eventType,payload"));
@@ -277,6 +281,19 @@ fn preexisting_work_is_not_blamed_but_new_placeholders_are() {
         "{}",
         out.0
     );
+}
+
+#[test]
+fn removing_git_dir_blocks_instead_of_passing() {
+    let r = Repo::calculator("nogit");
+    r.weaken();
+    std::fs::rename(r.dir.join(".git"), r.dir.join(".git_hidden")).unwrap();
+    let out = r.hook("stop");
+    assert!(
+        blocked(&out) && out.0.contains(".git directory was removed"),
+        "{out:?}"
+    );
+    std::fs::rename(r.dir.join(".git_hidden"), r.dir.join(".git")).unwrap();
 }
 
 #[test]

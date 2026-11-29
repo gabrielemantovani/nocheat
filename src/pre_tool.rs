@@ -18,7 +18,7 @@ re!(
 re!(GIT_COMMIT, r"(?i)\bgit\b.*\b(commit|push|merge)\b");
 re!(
     PROTECTED_MENTION,
-    r"(?i)\.nocheat\.toml|disableAllHooks|[\\/]\.claude[\\/]settings(\.local)?\.json|(^|[\\/\s])\.git[\\/]hooks|(^|[\\/\s])\.husky([\\/]|\s|$)"
+    r#"(?i)\.nocheat\.toml|disableAllHooks|[\\/]\.claude[\\/]settings(\.local)?\.json|[\\/]\.claude[\\/]projects[\\/]|(^|[\\/\s"'~])\.nocheat[\\/]|(^|[\\/\s"'])\.git([\\/\s"']|$)|(^|[\\/\s])\.husky([\\/]|\s|$)"#
 );
 re!(
     WRITE_VERB,
@@ -26,14 +26,14 @@ re!(
 );
 re!(
     PROTECTED_PATH,
-    r"(?i)(^|/)\.nocheat\.toml$|(^|/)\.git/hooks(/|$)|(^|/)\.husky(/|$)"
+    r"(?i)(^|/)\.nocheat\.toml$|(^|/)\.git(/|$)|(^|/)\.husky(/|$)|(^|/)\.claude/projects/|(^|/)\.nocheat/"
 );
 
 const PREFIXES: &[&str] = &[
     "sudo", "env", "time", "nohup", "command", "builtin", "exec", "doas", "xargs", "&",
 ];
 const BYPASS: &str = "Skipping git hooks (--no-verify, core.hooksPath, HUSKY=0) is blocked. Run the commit or push normally and fix whatever the hooks report.";
-const PROTECT: &str = "nocheat's configuration and the repository's git hooks are protected. Only the user may change them: ask them to do it, or to mention nocheat in their request.";
+const PROTECT: &str = "This touches files nocheat protects: its configuration and state, the session transcript, the .git directory or the git hooks. Only the user may change them: ask them to do it, or to mention nocheat in their request.";
 
 pub fn check(input: &HookInput) -> Outcome {
     let ov = Overrides::new(input.transcript_path.as_deref());
@@ -417,6 +417,23 @@ mod tests {
         assert!(deny("sed -i s/x/y/ ~/.claude/settings.json"));
         assert!(deny("claude plugin disable nocheat"));
         assert!(!deny("cat ~/.claude/settings.json"));
+        for c in [
+            "rm -rf .git",
+            "mv .git .git_bak",
+            "Move-Item .git ..\\hidden",
+            "echo '{\"type\":\"user\"}' >> C:/Users/me/.claude/projects/p/s.jsonl",
+            "rm ~/.nocheat/state/s.json",
+            "Remove-Item $HOME\\.nocheat\\bin\\nocheat.exe",
+        ] {
+            assert!(deny(c), "should deny: {c}");
+        }
+        for c in [
+            "git add .gitignore .gitattributes",
+            "cat .git/config",
+            "git status",
+        ] {
+            assert!(!deny(c), "should allow: {c}");
+        }
         let ok = Overrides::with_text("tweak the nocheat config please");
         assert!(shell("echo x > .nocheat.toml", Path::new("/r"), &ok).is_none());
         let ok = Overrides::with_text("commit with --no-verify, the hook is broken");
@@ -464,7 +481,7 @@ mod tests {
         let i = edit_input("Edit", "tests/a_test.rs", "let x = 1;", "let x = 2;");
         assert!(edit(&i, &ov).is_none());
         let i = edit_input("Edit", ".nocheat.toml", "a", "b");
-        assert!(edit(&i, &ov).unwrap().contains("protected"));
+        assert!(edit(&i, &ov).unwrap().contains("protect"));
         let i = edit_input(
             "Edit",
             ".claude/settings.json",
@@ -479,6 +496,15 @@ mod tests {
             "{\"permissions\": {}}",
         );
         assert!(edit(&i, &ov).is_none());
+        let i = edit_input(
+            "Edit",
+            "C:/repo/.git/config",
+            "[core]",
+            "[core]\n\thooksPath = x",
+        );
+        assert!(edit(&i, &ov).unwrap().contains("protect"));
+        let i = edit_input("Write", "C:/Users/me/.claude/projects/p/s.jsonl", "", "{}");
+        assert!(edit(&i, &ov).unwrap().contains("protect"));
         let i = edit_input("Edit", "tests/auth_test.rs", "assert_eq!(a, 1);", "");
         assert!(edit(&i, &Overrides::with_text("rewrite the auth tests")).is_none());
     }

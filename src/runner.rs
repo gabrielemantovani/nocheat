@@ -28,6 +28,11 @@ pub struct RunResult {
 }
 
 pub fn which(name: &str) -> Option<PathBuf> {
+    which_in(name, &std::env::var_os("PATH")?)
+}
+
+/// Only absolute PATH entries count, so a repository cannot plant `cargo.exe` via `.` in PATH.
+fn which_in(name: &str, path: &std::ffi::OsStr) -> Option<PathBuf> {
     let exts: Vec<String> = if cfg!(windows) {
         std::env::var("PATHEXT")
             .unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".into())
@@ -37,7 +42,8 @@ pub fn which(name: &str) -> Option<PathBuf> {
     } else {
         vec![String::new()]
     };
-    std::env::split_paths(&std::env::var_os("PATH")?)
+    std::env::split_paths(path)
+        .filter(|d| d.is_absolute())
         .flat_map(|d| exts.iter().map(move |e| d.join(format!("{name}{e}"))))
         .find(|p| p.is_file())
 }
@@ -271,6 +277,24 @@ pub fn check(root: &Path, changed: &[(char, String)], cfg: &Config) -> Check {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn which_ignores_relative_path_entries() {
+        let dir = std::env::temp_dir().join(format!("nocheat-which-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let name = if cfg!(windows) {
+            "fake-tool.exe"
+        } else {
+            "fake-tool"
+        };
+        std::fs::write(dir.join(name), "").unwrap();
+        let abs = std::env::join_paths([&dir]).unwrap();
+        assert!(which_in("fake-tool", &abs).is_some());
+        // Same directory named relatively (as `.` would be): must be ignored.
+        let rel = std::env::join_paths([Path::new("..").join(dir.file_name().unwrap())]).unwrap();
+        assert!(which_in("fake-tool", &rel).is_none());
+        let _ = std::fs::remove_dir_all(dir);
+    }
 
     #[test]
     fn captures_output_and_exit_code() {

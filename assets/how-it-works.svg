@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-label="How nocheat works: snapshot at session start, deny shortcuts before each command or edit, audit and build-check when Claude stops">
+<style>
+.bg{fill:#F1F4F7} .card{fill:#FFFFFF} .stroke{stroke:#053659;stroke-opacity:.1;fill:none}
+.t1{fill:#0A1317} .t2{fill:#4E606F} .t3{fill:#8494A3}
+.acc{fill:#0064E0} .accbg{fill:#0082FB;fill-opacity:.14}
+.err{fill:#C4122F} .errbg{fill:#E3193B;fill-opacity:.12} .errs{stroke:#C4122F}
+.warn{fill:#8A5A00} .warnbg{fill:#E2A400;fill-opacity:.18} .warns{stroke:#8A5A00}
+.ok{fill:#0D8626} .okbg{fill:#0B991F;fill-opacity:.12}
+.chip{fill:#053659;fill-opacity:.05} .chev{stroke:#A4B0BC}
+.sans{font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', Inter, Helvetica, Arial, sans-serif} .mono{font-family:'SF Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace}
+@media (prefers-color-scheme: dark) {
+ .bg{fill:#111112} .card{fill:#1F1F22} .stroke{stroke:#F2F4F6;stroke-opacity:.1}
+ .t1{fill:#DFE2E5} .t2{fill:#AAAFB5} .t3{fill:#80858C}
+ .acc{fill:#3E9EFB} .accbg{fill:#0082FB;fill-opacity:.25}
+ .err{fill:#F5394F} .errbg{fill:#F5394F;fill-opacity:.2} .errs{stroke:#F5394F}
+ .warn{fill:#F2C00B} .warnbg{fill:#E2A400;fill-opacity:.22} .warns{stroke:#F2C00B}
+ .ok{fill:#3DBB5C} .okbg{fill:#0B991F;fill-opacity:.25}
+ .chip{fill:#F2F4F6;fill-opacity:.07} .chev{stroke:#494D53}
+}
+</style>
+<defs>
+ <filter id="low" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation=".5" flood-opacity=".08"/><feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity=".07"/></filter>
+ <filter id="high" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="1" flood-opacity=".08"/><feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity=".14"/></filter>
+</defs>
+<rect class="bg" width="960" height="420" rx="28"/>
+<rect x="44.0" y="40" width="264" height="292" rx="12" class="card" filter="url(#low)"/>
+<rect x="44.5" y="40.5" width="263" height="291" rx="12" class="stroke"/>
+<circle cx="80.0" cy="78" r="14" class="accbg"/>
+<text x="80.0" y="83" text-anchor="middle" class="sans acc" font-size="14" font-weight="700">1</text>
+<text x="106.0" y="76" class="sans t1" font-size="15.5" font-weight="600">Session starts</text>
+<circle cx="74.0" cy="139.5" r="2.5" class="t3"/>
+<text x="86.0" y="144" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>Snapshot via </tspan><tspan class="mono t1" font-size="13.0">git stash create</tspan></text>
+<circle cx="74.0" cy="166.5" r="2.5" class="t3"/>
+<text x="86.0" y="171" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>Your files stay untouched</tspan></text>
+<circle cx="74.0" cy="193.5" r="2.5" class="t3"/>
+<text x="86.0" y="198" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>Earlier work is never blamed</tspan></text>
+<circle cx="74.0" cy="220.5" r="2.5" class="t3"/>
+<text x="86.0" y="225" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>Commits cannot hide changes</tspan></text>
+<rect x="68.0" y="280" width="132" height="28" rx="14" class="accbg"/>
+<text x="82.0" y="299" class="sans acc" font-size="13" font-weight="600">Baseline saved</text>
+<path d="M324.0 179.0 l7 7 l-7 7" class="chev" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="348.0" y="40" width="264" height="292" rx="12" class="card" filter="url(#low)"/>
+<rect x="348.5" y="40.5" width="263" height="291" rx="12" class="stroke"/>
+<circle cx="384.0" cy="78" r="14" class="accbg"/>
+<text x="384.0" y="83" text-anchor="middle" class="sans acc" font-size="14" font-weight="700">2</text>
+<text x="410.0" y="76" class="sans t1" font-size="15.5" font-weight="600">Before every command</text>
+<text x="410.0" y="96" class="sans t1" font-size="15.5" font-weight="600">or edit</text>
+<circle cx="378.0" cy="139.5" r="2.5" class="t3"/>
+<text x="390.0" y="144" class="sans t2" font-size="13.5" xml:space="preserve"><tspan class="mono t1" font-size="13.0">--no-verify</tspan><tspan> and </tspan><tspan class="mono t1" font-size="13.0">HUSKY=0</tspan></text>
+<circle cx="378.0" cy="166.5" r="2.5" class="t3"/>
+<text x="390.0" y="171" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>Deleting test files</tspan></text>
+<circle cx="378.0" cy="193.5" r="2.5" class="t3"/>
+<text x="390.0" y="198" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>Weakening an assertion</tspan></text>
+<circle cx="378.0" cy="220.5" r="2.5" class="t3"/>
+<text x="390.0" y="225" class="sans t2" font-size="13.5" xml:space="preserve"><tspan class="mono t1" font-size="13.0">.skip</tspan><tspan>, </tspan><tspan class="mono t1" font-size="13.0">#[ignore]</tspan><tspan>, </tspan><tspan class="mono t1" font-size="13.0">.only</tspan></text>
+<circle cx="378.0" cy="247.5" r="2.5" class="t3"/>
+<text x="390.0" y="252" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>nocheat, </tspan><tspan class="mono t1" font-size="13.0">.git</tspan><tspan>, transcripts</tspan></text>
+<rect x="372.0" y="280" width="183" height="28" rx="14" class="errbg"/>
+<text x="386.0" y="299" class="sans err" font-size="13" font-weight="600">Denied before it runs</text>
+<path d="M628.0 179.0 l7 7 l-7 7" class="chev" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="652.0" y="40" width="264" height="292" rx="12" class="card" filter="url(#low)"/>
+<rect x="652.5" y="40.5" width="263" height="291" rx="12" class="stroke"/>
+<circle cx="688.0" cy="78" r="14" class="accbg"/>
+<text x="688.0" y="83" text-anchor="middle" class="sans acc" font-size="14" font-weight="700">3</text>
+<text x="714.0" y="76" class="sans t1" font-size="15.5" font-weight="600">When Claude stops or</text>
+<text x="714.0" y="96" class="sans t1" font-size="15.5" font-weight="600">finishes a task</text>
+<circle cx="682.0" cy="139.5" r="2.5" class="t3"/>
+<text x="694.0" y="144" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>Diff against the snapshot</tspan></text>
+<circle cx="682.0" cy="166.5" r="2.5" class="t3"/>
+<text x="694.0" y="171" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>Dropped or weakened assertions</tspan></text>
+<circle cx="682.0" cy="193.5" r="2.5" class="t3"/>
+<text x="694.0" y="198" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>Hollow tests and new TODOs</tspan></text>
+<circle cx="682.0" cy="220.5" r="2.5" class="t3"/>
+<text x="694.0" y="225" class="sans t2" font-size="13.5" xml:space="preserve"><tspan>Build or test check</tspan></text>
+<rect x="676.0" y="280" width="206" height="28" rx="14" class="warnbg"/>
+<text x="690.0" y="299" class="sans warn" font-size="13" font-weight="600">Sent back, at most twice</text>
+<rect x="175" y="356" width="134" height="30" rx="15" class="chip"/>
+<text x="243" y="376" text-anchor="middle" class="sans t2" font-size="13">No model calls</text>
+<rect x="322" y="356" width="207" height="30" rx="15" class="chip"/>
+<text x="425" y="376" text-anchor="middle" class="sans t2" font-size="13">No network in the binary</text>
+<rect x="541" y="356" width="244" height="30" rx="15" class="chip"/>
+<text x="663" y="376" text-anchor="middle" class="sans t2" font-size="13">Errors let the action through</text>
+</svg>

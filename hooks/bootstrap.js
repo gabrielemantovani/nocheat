@@ -100,17 +100,20 @@ async function download(version) {
 
 function buildInBackground() {
   if (!fs.existsSync(path.join(pluginRoot, 'Cargo.toml'))) return false;
-  if (cp.spawnSync('cargo', ['--version'], { stdio: 'ignore', windowsHide: true }).status !== 0) return false;
+  // Run from nocheat's own directory: on Windows a bare command name is also looked up in the
+  // working directory, which here would be the (possibly untrusted) repository.
+  fs.mkdirSync(home, { recursive: true });
+  const opts = { cwd: home, windowsHide: true };
+  if (cp.spawnSync('cargo', ['--version'], { ...opts, stdio: 'ignore' }).status !== 0) return false;
   const lock = path.join(home, 'build.lock');
   try {
     if (Date.now() - fs.statSync(lock).mtimeMs < 15 * 60 * 1000) return true; // Already building.
   } catch {}
-  fs.mkdirSync(home, { recursive: true });
   fs.writeFileSync(lock, String(Date.now()));
   const child = cp.spawn('cargo', ['install', '--locked', '--force', '--path', pluginRoot, '--root', home], {
+    ...opts,
     detached: true,
     stdio: 'ignore',
-    windowsHide: true,
   });
   child.on('error', () => {});
   child.unref();

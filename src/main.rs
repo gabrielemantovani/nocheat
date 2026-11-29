@@ -109,19 +109,20 @@ fn run_hook(hook: Cmd, input: &HookInput) -> Outcome {
 }
 
 fn gate(st: &mut State, input: &HookInput, task: bool) -> Outcome {
-    let Some(a) = audit::run(input, st) else {
-        save(st);
-        return Outcome::Allow;
-    };
-    let mut v = a.violations;
-    let key = git::root_key(&a.root);
-    if v.is_empty() && st.passed.get(&key) != Some(&a.fingerprint) {
-        match runner::check(&a.root, &a.changes, &a.cfg) {
-            runner::Check::Failed(m) => v.push(m),
-            runner::Check::Passed => {
-                st.passed.insert(key, a.fingerprint.clone());
+    let mut v = Vec::new();
+    if let Some(m) = audit::missing_repo(st, &input.cwd) {
+        v.push(m);
+    } else if let Some(a) = audit::run(input, st) {
+        v = a.violations;
+        let key = git::root_key(&a.root);
+        if v.is_empty() && st.passed.get(&key) != Some(&a.fingerprint) {
+            match runner::check(&a.root, &a.changes, &a.cfg) {
+                runner::Check::Failed(m) => v.push(m),
+                runner::Check::Passed => {
+                    st.passed.insert(key, a.fingerprint);
+                }
+                runner::Check::Skipped => {}
             }
-            runner::Check::Skipped => {}
         }
     }
     if v.is_empty() {

@@ -4,6 +4,18 @@ All notable changes to nocheat. Versions follow [Semantic Versioning](https://se
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-29
+
+### Security
+
+- Deny writes to the session transcript, so an agent cannot forge a user message that allows test changes.
+- Deny removing or moving `.git`, and block at stop if it disappeared, instead of treating the folder as "not a repository".
+- Move session state from the shared temp directory to `~/.nocheat/state`, and deny agent writes to `~/.nocheat`.
+- Never resolve tools from relative `PATH` entries, and run the bootstrap's `cargo` fallback outside the repository so Windows cannot pick up a planted `cargo.exe`.
+
+### Added
+
+- README banner, real-output demo and how-it-works diagram.
 - Security policy, issue templates and changelog.
 
 ## [0.1.0] - 2026-11-29
@@ -16,5 +28,6 @@ First release, Windows x64 and Claude Code.
 - `nocheat init` and `nocheat doctor` for installs without the plugin.
 - Plugin bootstrap downloads the checksummed release binary, or builds from source in the background.
 
-[Unreleased]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/gabrielemantovani/nocheat/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/gabrielemantovani/nocheat/releases/tag/v0.1.0

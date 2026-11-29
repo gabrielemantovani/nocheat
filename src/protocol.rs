@@ -120,8 +120,13 @@ pub fn parse(raw: &str) -> Parsed {
     }))
 }
 
+/// `~/.nocheat/state` (or `$NOCHEAT_HOME/state`): per-user, unlike a shared temp directory.
 pub fn state_dir() -> PathBuf {
-    std::env::temp_dir().join("nocheat")
+    std::env::var_os("NOCHEAT_HOME")
+        .map(PathBuf::from)
+        .or_else(|| crate::installer::home().map(|h| h.join(".nocheat")))
+        .unwrap_or_else(std::env::temp_dir)
+        .join("state")
 }
 
 pub fn log_drift(keys: &[String]) {
