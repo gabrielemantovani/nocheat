@@ -13,7 +13,18 @@ Coding agents under pressure to finish sometimes delete a failing test, loosen a
 
 ## Install
 
-Releases carry no binaries. You build nocheat from source on your own machine, which needs [Rust](https://rustup.rs) and Git. Pick one route; installing both makes every hook run twice. Claude Code picks up new hooks after a restart, and `nocheat doctor` checks the setup.
+Releases carry no binaries. You build nocheat from source on your own machine. Pick one route; installing both makes every hook run twice. Claude Code picks up new hooks after a restart, and `nocheat doctor` checks the setup.
+
+### Requirements
+
+| Tool | Needed for | Download | Or with winget |
+| --- | --- | --- | --- |
+| Rust | both routes | [rustup-init.exe](https://win.rustup.rs/x86_64) ([rustup.rs](https://rustup.rs)) | `winget install Rustlang.Rustup` |
+| C++ build tools | both routes (Rust uses them to link on Windows) | [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/), "Desktop development with C++" | offered by `rustup-init.exe` on first run |
+| Git | both routes | [git-scm.com](https://git-scm.com/downloads/win) | `winget install Git.Git` |
+| Node.js | plugin only | [nodejs.org](https://nodejs.org/en/download) (LTS) | `winget install OpenJS.NodeJS.LTS` |
+
+Open a new terminal after installing them so `cargo` is on your `PATH`, and check with `cargo --version`. If you already have Visual Studio 2022 with C++ installed, you can skip the build tools.
 
 ### Command line (recommended)
 

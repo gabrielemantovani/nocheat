@@ -30,7 +30,14 @@ jobs:
 
           ## Install
 
-          You need [Rust](https://rustup.rs) and Git. In PowerShell or any terminal:
+          You need these first (open a new terminal afterwards):
+
+          - Rust: [rustup-init.exe](https://win.rustup.rs/x86_64), or \`winget install Rustlang.Rustup\`
+          - C++ build tools, which Rust needs on Windows: \`rustup-init.exe\` offers to install them, or get [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with "Desktop development with C++"
+          - Git: [git-scm.com](https://git-scm.com/downloads/win), or \`winget install Git.Git\`
+          - Node.js, for the plugin only: [nodejs.org](https://nodejs.org/en/download), or \`winget install OpenJS.NodeJS.LTS\`
+
+          Then in PowerShell:
 
           \`\`\`
           cargo install --git https://github.com/${GITHUB_REPOSITORY} --tag ${GITHUB_REF_NAME} --locked
