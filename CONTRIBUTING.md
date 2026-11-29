@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. To keep review time for real fixes, these rules are enforced by the PR template and CI.
+Thanks for helping. The PR template and CI enforce these rules so that review time goes to real fixes.
 
 ## Bug fixes
 

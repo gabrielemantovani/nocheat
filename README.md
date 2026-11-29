@@ -9,7 +9,7 @@
   <img alt="Platform: Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-8c9096">
 </p>
 
-Coding agents under pressure to finish sometimes make the checks pass instead of the code. nocheat runs as Claude Code hooks, so it works in every permission mode, including `--dangerously-skip-permissions`, and the model cannot skip it.
+Coding agents under pressure to finish sometimes delete a failing test, loosen an assertion or skip the git hooks to get a green run. nocheat catches those moves. It runs as Claude Code hooks, so it works in every permission mode, including `--dangerously-skip-permissions`, and the model cannot switch it off.
 
 ## Install
 
@@ -35,7 +35,7 @@ Use the plugin or `init`, not both. `nocheat doctor` checks the setup.
   <img src="assets/demo.svg" alt="Three real nocheat responses: a --no-verify commit denied, a test deletion denied, and a stop blocked for a weakened assertion and a todo placeholder" width="100%">
 </p>
 
-Every message above is real output from nocheat 0.1.0. Claude reads it, fixes the code, and tries again.
+These are nocheat's actual messages. Claude gets them as the reason a command was denied or its turn was sent back, and usually fixes the code. If the user asked for the change, Claude tells them nocheat flagged it.
 
 ## How it works
 
@@ -70,7 +70,7 @@ The build check picks the first match in the repository root:
 | `go.mod` | `go vet ./...` |
 | `pyproject.toml` or `setup.py` | `pytest -q <changed test files>`, else `python -m py_compile <changed files>` |
 
-It is skipped when only documentation changed, or when the same change set already passed. A run that exceeds the timeout (25 seconds by default) is skipped rather than blocking, so a cold build of a large project does not count as a failure.
+It is skipped when only documentation changed, or when the same change set already passed. A run that takes longer than the timeout (25 seconds by default) is skipped and does not block, so a cold build of a large project is not treated as a failure.
 
 ## When you want the change
 
@@ -107,9 +107,9 @@ Changes the agent makes to this file during a session do not apply to that sessi
 
 ## Limits
 
-- The checks are pattern rules, not proof. They catch the common shortcuts and make the rest harder; an agent with a shell can still find a way around a rule it is determined to beat.
-- A determined agent gets through on the third attempt; that is the price of never trapping a session.
-- Files changed through shell commands (for example `sed -i` on a test) are caught when Claude stops, not before.
+- The checks are pattern rules. They catch the common shortcuts, and an agent with a shell that is set on beating a rule can still find a way around it.
+- A determined agent gets through on its third attempt, because the loop-breaker lets every session finish.
+- Changes made through shell commands, such as `sed -i` on a test, are only caught when Claude stops.
 - Prebuilt binaries are Windows x64 only for now. On other systems the plugin builds from source with `cargo` the first time it runs.
 
 ## Troubleshooting
